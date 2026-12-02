@@ -23,3 +23,7 @@ Fecha: 2 de diciembre de 2026.
 ## Consideraciones
 
 No se afirma prueba en iPhone real ni seguimiento de posición 6DoF. La orientación es orbital y relativa. No hay analítica ni envío de sensores. Las cuatro referencias visuales mencionadas en el texto no llegaron como archivos de imagen. Se siguió su descripción escrita.
+
+## Publicación
+
+GitHub Actions completó instalación, validación del modelo, compilación, empaquetado y despliegue con éxito en la ejecución 46934498540. URL: https://josem-alejandro.github.io/humanIA/ .

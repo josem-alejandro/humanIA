@@ -66,7 +66,7 @@ controls.update(delta);renderer.render(scene,camera);}
 frame=requestAnimationFrame(animate);
 controls.addEventListener('start',()=>{cameraMove=undefined});
 function zoom(factor:number){if(!loaded)return;const offset=camera.position.clone().sub(controls.target);offset.setLength(THREE.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance));camera.position.copy(controls.target).add(offset);if(sensorActive)sensorDistance=offset.length();controls.update()}
-function paint(color:string,persist=true){root.style.setProperty('--viewer-bg',color);const c=new THREE.Color(color);const luminance=.2126*c.r+.7152*c.g+.0722*c.b;const dark=luminance<.35;root.style.setProperty('--viewer-fg',dark?'#f4f2ed':'#141414');root.style.setProperty('--viewer-panel',color+'ed');$<HTMLInputElement>('#custom-color').value=color;
+function paint(color:string,persist=true){root.style.setProperty('--viewer-bg',color);const c=new THREE.Color(color);const luminance=.2126*c.r+.7152*c.g+.0722*c.b;const dark=luminance<.179;root.style.setProperty('--viewer-fg',dark?'#f4f2ed':'#141414');root.style.setProperty('--viewer-panel',color+'ed');$<HTMLInputElement>('#custom-color').value=color;
 root.querySelectorAll<HTMLButtonElement>('.swatches button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===color)));
 if(persist)try{localStorage.setItem('humania-background',color)}catch{/* Storage may be blocked. */}}
 const colors=[['Carbón','#141414'],['Blanco','#ffffff'],['Papel','#f4f2ed'],['Gris','#8b8b88'],['Beige','#d5c9b6'],['Azul profundo','#172936'],['Rojo profundo','#632727']];
