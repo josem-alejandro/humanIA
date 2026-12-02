@@ -1,0 +1,25 @@
+{
+  "originalBytes": 57270000,
+  "optimizedBytes": 25865228,
+  "lossless": true,
+  "vertexAttributesIdentical": true,
+  "trianglesEquivalent": true,
+  "triangles": 2000000,
+  "vertices": 1039649,
+  "materials": 1,
+  "textures": 0,
+  "animations": 0,
+  "bounds": {
+    "min": [
+      -0.40616080164909363,
+      0,
+      -0.7705443501472473
+    ],
+    "max": [
+      0.40568670630455017,
+      1.8976044654846191,
+      0.7677398324012756
+    ]
+  },
+  "physicalDimensionsConfirmed": false
+}
