@@ -25,10 +25,10 @@ export class Interpretation {
       }if(line)lines.push(line);
       if(lines.length*fontSize*1.25<520)break;fontSize-=4;
     }
-    ctx.fillStyle='#111715';ctx.fillRect(0,0,768,640);ctx.font=`800 ${fontSize}px Manrope`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f4f3eb';const lineHeight=fontSize*1.25;const start=320-(lines.length-1)*lineHeight/2;
+    ctx.clearRect(0,0,768,640);ctx.font=`800 ${fontSize}px Manrope`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000000';const lineHeight=fontSize*1.25;const start=320-(lines.length-1)*lineHeight/2;
     lines.forEach((line,index)=>ctx.fillText(line,384,start+index*lineHeight));
     const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
-    const material=new THREE.MeshBasicMaterial({map,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,toneMapped:false,side:THREE.DoubleSide});
+    const material=new THREE.MeshBasicMaterial({map,transparent:true,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,toneMapped:false,side:THREE.DoubleSide});
     this.screen=new THREE.Mesh(new THREE.PlaneGeometry(.225,.20),material);this.screen.name='respuesta-en-la-pantalla';this.screen.position.copy(model.worldToLocal(hit.point.clone().addScaledVector(normal,.028)));
     this.screen.quaternion.copy(model.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(worldRotation));this.screen.renderOrder=2;model.add(this.screen);
   }
