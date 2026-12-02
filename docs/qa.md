@@ -38,3 +38,14 @@ GitHub Actions completó instalación, validación del modelo, compilación, emp
 - Cambio de tema claro/oscuro conserva el modelo y el giro.
 - Giro automático activado explícitamente con movimiento reducido. La preferencia no bloquea el control.
 - Sin pie de página ni puntos decorativos en enlaces.
+
+## Interacción facial y participación
+
+- Pruebas automáticas de calibración estable, zona muerta, eje reflejado, rechazo de saltos, límites angulares, cercanía relativa y recalibración: pasan.
+- TypeScript y build Vite de producción: pasan. Modelo original: cero errores y cero advertencias glTF.
+- MediaPipe procesa un retrato oficial de prueba en Chrome. Puntos y aristas reales alineados con el rostro, desaturación, disolución espacial, apagado de cámara antes de la reflexión, reinicio y vista previa opcional comprobados.
+- La cámara física del usuario no se ha activado durante estas pruebas. El retrato de prueba está marcado y solo se habilita en desarrollo; no se incluye en el build público.
+- Procesamiento local, recursos del mismo origen y limpieza de pistas al terminar, salir o cambiar de pestaña. No se guardan ni transmiten imágenes o coordenadas.
+- El texto de participación se limita a 48 caracteres, se ajusta por palabras y se coloca sobre el monitor. Se conserva la frase completa en la interfaz accesible.
+- Galería con tres recorridos para bucle continuo; las copias son decorativas para lectores de pantalla. Acumulador de píxeles para que la deriva funcione también en navegadores que redondean scrollLeft.
+- Queda como comprobación física: cámara y movimientos reales de cabeza, permisos de Safari/iPhone, sensores y orientación nativa de dispositivos móviles. La emulación de tamaño no sustituye esas pruebas.

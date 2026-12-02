@@ -66,3 +66,15 @@ El recorrido continúa sobre una misma superficie con el concepto audiovisual, d
 El modo claro/oscuro afecta a toda la experiencia y se recuerda localmente. La galería admite desplazamiento nativo, arrastre con ratón, botones, teclado y ampliación mediante un diálogo accesible. El video original de 19,28 segundos, 1920 × 1080, se reproduce con controles nativos y sin audio automático.
 
 Los nuevos medios se preservan en `humania-media-v2.zip`, en la release `assets-v1`, con SHA-256 verificado durante la compilación. `python3 scripts/fetch-assets.py` descarga tanto el modelo como los nuevos medios para trabajar desde un clon limpio.
+
+## Experiencias faciales
+
+«La mirada inversa» sigue la orientación de la cabeza mediante las matrices reales de MediaPipe, con referencia estable, zona muerta, límites y amortiguación. La cercanía se estima de forma relativa por el área facial; no es una medida física. La vista de cámara está oculta inicialmente. Hay recalibración, vista previa opcional y alternativa manual.
+
+«De humano a dato» muestra el video reflejado, revela la topología oficial, desatura, erosiona la imagen mediante una máscara espacial y convierte sus puntos y aristas en partículas dirigidas al monitor real del GLB. Un único reloj gobierna seis fases de cinco segundos y la reflexión posterior. La secuencia espera a la detección y calibración, se pausa si pierde el rostro y permite pausar o terminar. La cámara se detiene a los 25 segundos y al abandonar la experiencia o la pestaña. El cierre también puede verse sin cámara.
+
+El servicio de cámara es compartido, solo solicita video y conserva los datos en memoria temporal. No hay grabación, identificación de personas, almacenamiento facial, analítica ni transferencia de imágenes. MediaPipe 0.10.32, WASM y el modelo se sirven desde el mismo sitio; `prepare-vision.mjs` prepara los recursos y verifica el SHA-256 del modelo durante el build. Se intenta un worker con GPU y se conserva una alternativa CPU. El renderizador y el GLB se reutilizan en todas las secciones sin modificar el material o la geometría originales.
+
+Los parámetros artísticos están en `src/experience-config.ts`: duración de fase, frecuencia de detección, límites de orientación, densidad, puntos, partículas y anclaje del monitor. El deslizador de la portada regula el giro; las respuestas admiten 48 caracteres y se ajustan dentro de la pantalla. La galería circula automáticamente, se detiene al interactuar y permite deslizar. La pantalla completa incluye giro de orientación con alternativa CSS.
+
+Verificación: `node scripts/test-face-pose.mjs`, `pnpm validate:model`, `pnpm build`. La detección real y la secuencia completa se verifican localmente con el retrato oficial de prueba de MediaPipe mediante `?face-fixture`, disponible solo en desarrollo y claramente marcado. La imagen de prueba no se publica. Esto no constituye una prueba de cámara física ni de Safari/iPhone: se deben comprobar directamente sus permisos, sensores y orientación en esos dispositivos. El diseño adaptable, los controles y la alternativa sin cámara se inspeccionan en Chrome.

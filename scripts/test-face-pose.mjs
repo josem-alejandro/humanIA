@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import ts from 'typescript';
+import {Matrix4,Quaternion,Euler} from 'three';
+const config=await fs.readFile('src/experience-config.ts','utf8');const configUrl='data:text/javascript;base64,'+Buffer.from(ts.transpileModule(config,{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText).toString('base64');
+const source=await fs.readFile('src/face-pose.ts','utf8');let code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+code=code.replace("'./experience-config'",JSON.stringify(configUrl)).replace("'three'",JSON.stringify(new URL('../node_modules/three/build/three.module.js',import.meta.url).href));
+const {HeadPose}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const sample=(x=0,y=0,z=0,area=.2)=>({matrix:new Matrix4().makeRotationFromEuler(new Euler(x,y,z,'YXZ')).toArray(),points:[],area});
+const pose=new HeadPose();assert.equal(pose.update(sample(),0),undefined);assert.equal(pose.update(sample(),500),undefined);
+assert.ok(pose.update(sample(),800).pose.angleTo(new Quaternion())<1e-6);
+assert.ok(pose.update(sample(.01,.01,.01),850).pose.angleTo(new Quaternion())<1e-6,'Neutral deadzone');
+const right=pose.update(sample(0,.3,0),900);assert.ok(new Euler().setFromQuaternion(right.pose,'YXZ').y<0,'Mirror yaw');
+assert.equal(pose.update(sample(1.4,0,0),950),undefined,'Reject abrupt tracking jump');
+const limited=pose.update(sample(1.4,0,0,.8),1000);assert.ok(Math.abs(new Euler().setFromQuaternion(limited.pose,'YXZ').x)<=Math.PI/12+.0001);assert.equal(limited.proximity,1.5);
+pose.reset();assert.equal(pose.update(sample(),1200),undefined,'Restart requires calibration');
+const html=await fs.readFile('index.html','utf8');assert.equal((html.match(/data-photo="/g)||[]).length,10);assert.match(html,/maxlength="48"/);assert.match(html,/data-reflection/);
+console.log('PASS: calibration, deadzone, mirrored pose, discontinuity rejection, limits, proximity, restart and accessible camera alternative.');

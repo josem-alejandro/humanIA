@@ -4,3 +4,6 @@ dist/
 .env
 .env.*
 *.log
+public/models/face_landmarker.task
+public/vision/
+public/images/back.png
