@@ -20,7 +20,7 @@ renderer.domElement.setAttribute('aria-hidden','true');
 host.append(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true;controls.dampingFactor=.075;controls.enablePan=false;
-controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI*.91;controls.autoRotateSpeed=.5;
+controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI*.91;controls.autoRotateSpeed=1.1;
 controls.zoomSpeed=.8;
 const environment=new RoomEnvironment();
 const pmrem=new THREE.PMREMGenerator(renderer);const environmentMap=pmrem.fromScene(environment,.04);
@@ -31,6 +31,7 @@ const fill=new THREE.DirectionalLight(0xe5ecff,1.3);fill.position.set(4,2,-1);sc
 const rim=new THREE.DirectionalLight(0xffffff,2);rim.position.set(0,3,-4);scene.add(rim);
 let model:THREE.Group|undefined, bounds=new THREE.Box3(),center=new THREE.Vector3(),size=new THREE.Vector3(),radius=1,fitDistance=4;
 let active=true,loaded=false,frame=0,lastTime=0,destroyed=false;
+let explicitRotation:boolean|undefined;
 let cameraMove:{position:THREE.Vector3,target:THREE.Vector3}|undefined;
 let sensorActive=false,sensorReference:THREE.Quaternion|undefined,sensorReading:THREE.Quaternion|undefined,sensorOffset=new THREE.Vector3(),sensorTarget=new THREE.Vector3(),sensorDistance=1,sensorTimer:number|undefined;
 let messageTimer:number|undefined;
@@ -45,6 +46,7 @@ if(name==='top')direction.set(.2,1.7,.5);
 if(name==='detail'){direction.set(.7,.2,1);distance=fitDistance*.48;target.y+=size.y*.22;}
 const position=direction.normalize().multiplyScalar(distance).add(target);
 if(instant||reduced.matches){camera.position.copy(position);controls.target.copy(target);controls.update();}else cameraMove={position,target};
+if(!instant){controls.autoRotate=false;syncAuto();}
 $('#view-label').textContent=({general:'Perspectiva general',profile:'El cuerpo · Perfil',back:'La otra cara',top:'Vista superior',detail:'La relación · Detalle'} as Record<string,string>)[name]||'Perspectiva general';
 }
 async function load(){if(loaded||model)return;$('#retry').hidden=true;const progress=$<HTMLProgressElement>('progress');progress.removeAttribute('value');
@@ -54,7 +56,7 @@ model=gltf.scene;scene.add(model);bounds.setFromObject(model);bounds.getCenter(c
 // Preserve source mesh, normals, geometry, scale and PBR materials.
 const shadowCanvas=document.createElement('canvas');shadowCanvas.width=128;shadowCanvas.height=128;const ctx=shadowCanvas.getContext('2d')!;const g=ctx.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(size.x*2.6,size.z*1.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.set(center.x,bounds.min.y-.002,center.z);scene.add(shadow);
-loaded=true;root.classList.add('ready');setView(new URLSearchParams(location.search).get('capture')||'general',true);say('La obra está lista. Puedes arrastrar para girar.');
+loaded=true;root.classList.add('ready');setView(new URLSearchParams(location.search).get('capture')||'general',true);controls.autoRotate=!reduced.matches&&!new URLSearchParams(location.search).has('capture');syncAuto();
 }catch(error){console.error('No se pudo cargar humanIA',error);$('#load-detail').textContent='No pudimos cargar la escultura. Revisa tu conexión y vuelve a intentar.';$('#retry').hidden=false;}}
 $('#retry').addEventListener('click',()=>void load());
 const visibility=new IntersectionObserver(([entry])=>{active=entry.isIntersecting||root.classList.contains('expanded');},{rootMargin:'150px'});visibility.observe(root);
@@ -65,13 +67,17 @@ if(sensorActive&&sensorReference&&sensorReading){const relative=sensorReference.
 controls.update(delta);renderer.render(scene,camera);}
 frame=requestAnimationFrame(animate);
 controls.addEventListener('start',()=>{cameraMove=undefined});
+function syncAuto(){const button=$<HTMLButtonElement>('[data-action="auto"]');const on=controls.autoRotate;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'Pausar giro automático':'Activar giro automático');button.title=on?'Pausar giro automático':'Activar giro automático';const svg=button.querySelector('svg');if(svg)svg.innerHTML=on?'<path d="M8 5v14M16 5v14"/>':'<path d="m9 5 10 7-10 7Z"/>';}
+
 function zoom(factor:number){if(!loaded)return;const offset=camera.position.clone().sub(controls.target);offset.setLength(THREE.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance));camera.position.copy(controls.target).add(offset);if(sensorActive)sensorDistance=offset.length();controls.update()}
-function paint(color:string,persist=true){root.style.setProperty('--viewer-bg',color);const c=new THREE.Color(color);const luminance=.2126*c.r+.7152*c.g+.0722*c.b;const dark=luminance<.179;root.style.setProperty('--viewer-fg',dark?'#f4f2ed':'#141414');root.style.setProperty('--viewer-panel',color+'ed');$<HTMLInputElement>('#custom-color').value=color;
+function themeColor(){return document.documentElement.dataset.theme==='dark'?'#151514':'#faf9f6'}
+function paint(color:string,persist=true,followTheme=false){root.style.setProperty('--viewer-bg',followTheme?'transparent':color);root.style.setProperty('--viewer-surface',color);const c=new THREE.Color(color);const luminance=.2126*c.r+.7152*c.g+.0722*c.b;const dark=luminance<.179;root.style.setProperty('--viewer-fg',dark?'#f4f2ed':'#141414');root.style.setProperty('--viewer-panel',color+'ed');$<HTMLInputElement>('#custom-color').value=color;
 root.querySelectorAll<HTMLButtonElement>('.swatches button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===color)));
 if(persist)try{localStorage.setItem('humania-background',color)}catch{/* Storage may be blocked. */}}
 const colors=[['Carbón','#141414'],['Blanco','#ffffff'],['Papel','#f4f2ed'],['Gris','#8b8b88'],['Beige','#d5c9b6'],['Azul profundo','#172936'],['Rojo profundo','#632727']];
 for(const [name,color] of colors){const b=document.createElement('button');b.title=name;b.setAttribute('aria-label',`Fondo ${name.toLowerCase()}`);b.dataset.color=color;b.style.background=color;b.addEventListener('click',()=>paint(color));$('.swatches').append(b)}
-let initial='#292929';try{const saved=localStorage.getItem('humania-background');if(saved&&/^#[0-9a-f]{6}$/i.test(saved))initial=saved}catch{/* Keep default. */}paint(initial,false);
+paint(themeColor(),false,true);
+window.addEventListener('humania-theme',()=>paint(themeColor(),false,true));
 $<HTMLInputElement>('#custom-color').addEventListener('input',e=>paint((e.target as HTMLInputElement).value));
 const tutorial=$<HTMLDialogElement>('#tutorial');let tutorialSeen=false;try{tutorialSeen=sessionStorage.getItem('humania-tutorial')==='seen'}catch{/* No persistence. */}
 let focusBefore:HTMLElement|null=null;
@@ -81,7 +87,7 @@ tutorial.addEventListener('cancel',e=>{e.preventDefault();closeHelp()});
 export async function fullscreen(withTutorial=false){await loadIfNeeded();if(root.classList.contains('expanded')||document.fullscreenElement===root)return;root.classList.add('expanded');document.body.classList.add('expanded');active=true;
 const request=root.requestFullscreen;if(request)try{await request.call(root)}catch{/* Safari and embedded browsers use the CSS fallback. */}
 $<HTMLButtonElement>('[data-action="exit"]').hidden=false;$<HTMLButtonElement>('[data-action="fullscreen"]').hidden=true;
-if(loaded&&!sensorActive)setView('general',true);
+resize();if(loaded&&!sensorActive)setView('general',true);
 if(withTutorial||(!tutorialSeen&&matchMedia('(pointer:coarse)').matches&&'DeviceOrientationEvent' in window))openHelp();resize();}
 async function leaveFullscreen(){if(document.fullscreenElement)try{await document.exitFullscreen()}catch{/* CSS fallback. */}root.classList.remove('expanded');document.body.classList.remove('expanded');stopSensors();$<HTMLButtonElement>('[data-action="exit"]').hidden=true;$<HTMLButtonElement>('[data-action="fullscreen"]').hidden=false;resize();root.focus()}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&root.classList.contains('expanded'))void leaveFullscreen()});
@@ -92,18 +98,19 @@ async function startSensors(){if(!loaded){say('Espera a que la escultura termine
 if(!isSecureContext||!api){closeHelp();say('Este dispositivo no ofrece sensores de movimiento. Puedes explorar arrastrando.');return}
 try{if(api.requestPermission&&await api.requestPermission()!=='granted'){closeHelp();say('No se concedió acceso al movimiento. Puedes seguir con los controles manuales.');return}}
 catch{closeHelp();say('No pudimos activar los sensores. Continúa con los controles manuales.');return}
-closeHelp();cameraMove=undefined;controls.autoRotate=false;$('[data-action="auto"]').setAttribute('aria-pressed','false');sensorActive=true;sensorReference=undefined;sensorReading=undefined;sensorTarget.copy(controls.target);sensorOffset.copy(camera.position).sub(controls.target);sensorDistance=sensorOffset.length();controls.enableRotate=false;window.addEventListener('deviceorientation',orientation);$('[data-action="motion"]').setAttribute('aria-pressed','true');$<HTMLButtonElement>('[data-action="calibrate"]').hidden=false;$('#mode-label').textContent='Movimiento activado · Pellizca para acercarte';say('Buscando sensores. Mantén el dispositivo en una posición cómoda.');sensorTimer=window.setTimeout(()=>{if(!sensorReference){stopSensors(false);say('No recibimos datos de movimiento. Los controles manuales siguen disponibles.')}},3500)}
+closeHelp();cameraMove=undefined;controls.autoRotate=false;syncAuto();sensorActive=true;sensorReference=undefined;sensorReading=undefined;sensorTarget.copy(controls.target);sensorOffset.copy(camera.position).sub(controls.target);sensorDistance=sensorOffset.length();controls.enableRotate=false;window.addEventListener('deviceorientation',orientation);$('[data-action="motion"]').setAttribute('aria-pressed','true');$<HTMLButtonElement>('[data-action="calibrate"]').hidden=false;$('#mode-label').textContent='Movimiento activado · Pellizca para acercarte';say('Buscando sensores. Mantén el dispositivo en una posición cómoda.');sensorTimer=window.setTimeout(()=>{if(!sensorReference){stopSensors(false);say('No recibimos datos de movimiento. Los controles manuales siguen disponibles.')}},3500)}
 function stopSensors(notify=true){if(!sensorActive)return;clearTimeout(sensorTimer);sensorActive=false;sensorReference=undefined;sensorReading=undefined;controls.enableRotate=true;window.removeEventListener('deviceorientation',orientation);$('[data-action="motion"]').setAttribute('aria-pressed','false');$<HTMLButtonElement>('[data-action="calibrate"]').hidden=true;$('#mode-label').textContent='Arrastra para girar · Pellizca para acercarte';if(notify)say('Controles manuales activados.')}
 function calibrate(){if(!sensorActive)return;sensorReference=undefined;sensorReading=undefined;sensorOffset.copy(camera.position).sub(controls.target);sensorTarget.copy(controls.target);sensorDistance=sensorOffset.length();say('Referencia restablecida. Mantén el teléfono frente a ti.')}
 screen.orientation?.addEventListener('change',calibrate);window.addEventListener('orientationchange',calibrate);
 root.addEventListener('click',e=>{const button=(e.target as HTMLElement).closest<HTMLButtonElement>('[data-action]');if(!button)return;const action=button.dataset.action;
-switch(action){case 'palette':{const panel=$('#palette');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));break}case 'default-bg':paint('#292929');break;case 'reset':setView();break;case 'auto':if(sensorActive)stopSensors(false);controls.autoRotate=!controls.autoRotate&&!reduced.matches;button.setAttribute('aria-pressed',String(controls.autoRotate));if(reduced.matches)say('La rotación automática está desactivada por tu preferencia de movimiento reducido.');break;case 'zoom-in':zoom(.85);break;case 'zoom-out':zoom(1.18);break;case 'help':openHelp();break;case 'close-help':closeHelp();break;case 'start-motion':void startSensors();break;case 'motion':if(sensorActive)stopSensors();else openHelp();break;case 'calibrate':calibrate();break;case 'fullscreen':void fullscreen();break;case 'exit':void leaveFullscreen();break;case 'hide':root.classList.add('ui-hidden');$('.show-ui').hidden=false;break;case 'show':root.classList.remove('ui-hidden');$('.show-ui').hidden=true;break;}});
+switch(action){case 'palette':{const panel=$('#palette');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));break}case 'default-bg':paint(themeColor(),false,true);break;case 'reset':setView();break;case 'auto':if(sensorActive)stopSensors(false);controls.autoRotate=!controls.autoRotate;explicitRotation=controls.autoRotate;syncAuto();break;case 'zoom-in':zoom(.85);break;case 'zoom-out':zoom(1.18);break;case 'help':openHelp();break;case 'close-help':closeHelp();break;case 'start-motion':void startSensors();break;case 'motion':if(sensorActive)stopSensors();else openHelp();break;case 'calibrate':calibrate();break;case 'fullscreen':void fullscreen();break;case 'exit':void leaveFullscreen();break;case 'hide':root.classList.add('ui-hidden');$('.show-ui').hidden=false;break;case 'show':root.classList.remove('ui-hidden');$('.show-ui').hidden=true;break;}});
 root.addEventListener('pointerdown',e=>{if(root.classList.contains('ui-hidden')&&(e.target as HTMLElement).tagName==='CANVAS'){root.classList.remove('ui-hidden');$('.show-ui').hidden=true}});
-root.addEventListener('keydown',e=>{if((e.target as HTMLElement).closest('button,input,dialog'))return;if(!loaded)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key)){e.preventDefault();if(sensorActive)stopSensors(false);cameraMove=undefined;const spherical=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));if(e.key==='ArrowLeft')spherical.theta-=.12;if(e.key==='ArrowRight')spherical.theta+=.12;if(e.key==='ArrowUp')spherical.phi=Math.max(.18,spherical.phi-.12);if(e.key==='ArrowDown')spherical.phi=Math.min(Math.PI*.91,spherical.phi+.12);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(spherical));if(e.key==='+'||e.key==='=')zoom(.85);if(e.key==='-')zoom(1.18);}});
+root.addEventListener('keydown',e=>{if((e.target as HTMLElement).closest('button,input,dialog'))return;if(!loaded)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-'].includes(e.key)){e.preventDefault();controls.autoRotate=false;syncAuto();if(sensorActive)stopSensors(false);cameraMove=undefined;const spherical=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));if(e.key==='ArrowLeft')spherical.theta-=.12;if(e.key==='ArrowRight')spherical.theta+=.12;if(e.key==='ArrowUp')spherical.phi=Math.max(.18,spherical.phi-.12);if(e.key==='ArrowDown')spherical.phi=Math.min(Math.PI*.91,spherical.phi+.12);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(spherical));if(e.key==='+'||e.key==='=')zoom(.85);if(e.key==='-')zoom(1.18);}});
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();say('Se interrumpió la vista 3D. Recarga la página para recuperarla.');});
 reduced.addEventListener('change',()=>{if(reduced.matches){controls.autoRotate=false;$('[data-action="auto"]').setAttribute('aria-pressed','false')}});
 let loadPromise:Promise<void>|undefined;export function loadIfNeeded(){if(!loadPromise)loadPromise=load();return loadPromise}
-window.addEventListener('pagehide',()=>{destroyed=true;cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();stopSensors(false);controls.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}});environmentMap.dispose();renderer.dispose();},{once:true});
+window.addEventListener('pagehide',event=>{if(event.persisted)return;destroyed=true;cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();stopSensors(false);controls.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}});environmentMap.dispose();renderer.dispose();});
+window.addEventListener('pageshow',event=>{if(event.persisted){resize();active=root.getBoundingClientRect().bottom>0&&root.getBoundingClientRect().top<innerHeight;}});
 void loadIfNeeded();
 // Local production tool: export a transparent render of the exact source mesh.
 if(import.meta.env.DEV&&new URLSearchParams(location.search).has('capture')){const save=document.createElement('button');save.textContent='Guardar render';save.style.cssText='position:fixed;z-index:200;bottom:15px;right:15px;background:white;color:black;padding:15px';save.addEventListener('click',()=>{renderer.render(scene,camera);renderer.domElement.toBlob(async blob=>{if(!blob)return;const response=await fetch(`/__humania-render?view=${new URLSearchParams(location.search).get('capture')}`,{method:'POST',body:blob});save.textContent=response.ok?'Render guardado':'Error al guardar'})});document.body.append(save);}

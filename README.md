@@ -16,7 +16,7 @@ pnpm preview
 pnpm validate:model
 ```
 
-Vite + TypeScript + Three.js, sin servidor, analítica ni cuentas de visitante. Fuentes Instrument Serif y Manrope alojadas localmente, con licencia OFL en `docs/licenses`.
+Vite + TypeScript + Three.js, sin servidor, analítica ni cuentas de visitante. Rubik Dirt para títulos gruesos y Manrope para lectura e interfaz. Ambas fuentes se alojan localmente; sus licencias OFL están en `docs/licenses`.
 
 ## Explorar
 
@@ -56,3 +56,13 @@ Véase `docs/qa.md`. Las capturas de escritorio y móvil están en `docs/screens
 El código y la obra se publican para esta exposición. No se otorga una licencia de redistribución artística adicional por defecto.
 
 Para descargar los recursos de la entrega en un clon nuevo: `python3 scripts/fetch-assets.py`. El modelo original y los renders PNG también están preservados dentro del ZIP de la release.
+
+## Recorrido y contenido actualizado
+
+La portada presenta «human», la escultura interactiva en el centro e «IA», sin ocultar las letras. El giro automático se puede activar o pausar siempre de forma explícita, incluso con movimiento reducido; esa preferencia solo modifica el estado inicial. Un humo ambiental discreto acompaña la pieza sin cambiar su geometría.
+
+El recorrido continúa sobre una misma superficie con el concepto audiovisual, diez fotografías reales, el ensayo **La paradoja de la inteligencia** íntegro como HTML y una biografía confirmada por el artista. No se incluye ni se descarga el DOCX. La referencia del ensayo se conserva. Se han eliminado el pie de página, las líneas divisorias y los puntos decorativos de los enlaces.
+
+El modo claro/oscuro afecta a toda la experiencia y se recuerda localmente. La galería admite desplazamiento nativo, arrastre con ratón, botones, teclado y ampliación mediante un diálogo accesible. El video original de 19,28 segundos, 1920 × 1080, se reproduce con controles nativos y sin audio automático.
+
+Los nuevos medios se preservan en `humania-media-v2.zip`, en la release `assets-v1`, con SHA-256 verificado durante la compilación. `python3 scripts/fetch-assets.py` descarga tanto el modelo como los nuevos medios para trabajar desde un clon limpio.

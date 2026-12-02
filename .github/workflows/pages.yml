@@ -20,6 +20,9 @@ jobs:
           curl --fail --location --retry 3 https://github.com/josem-alejandro/humanIA/releases/download/assets-v1/humania-source.zip -o /tmp/humania-source.zip
           echo "b62192a8aa0df5c6ab57d5f8348dfc805b76e6aaf8229a31fd6ae4bef6daff94  /tmp/humania-source.zip" | sha256sum --check
           unzip -o /tmp/humania-source.zip 'public/models/*' 'public/images/*' -d .
+          curl --fail --location --retry 3 https://github.com/josem-alejandro/humanIA/releases/download/assets-v1/humania-media-v2.zip -o /tmp/humania-media-v2.zip
+          echo "12e7b216e50e207f5317f22ce960c0098b7c2c2069fcb5c9e4ea0d006fb3c89c  /tmp/humania-media-v2.zip" | sha256sum --check
+          unzip -o /tmp/humania-media-v2.zip 'public/photos/*' 'public/video/*' -d .
       - uses: actions/setup-node@v4
         with:
           node-version: 22

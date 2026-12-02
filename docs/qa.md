@@ -27,3 +27,14 @@ No se afirma prueba en iPhone real ni seguimiento de posición 6DoF. La orientac
 ## Publicación
 
 GitHub Actions completó instalación, validación del modelo, compilación, empaquetado y despliegue con éxito en la ejecución 46934498540. URL: https://josem-alejandro.github.io/humanIA/ .
+
+## Revisión de diseño y contenido
+
+- Siete párrafos del ensayo comparados literalmente con el DOCX; texto íntegro y referencia conservada.
+- Nombre y biografía con Loja, Ecuador, Marketing y Administración de Empresas, confirmados por el usuario.
+- Diez fotografías originales convertidas a WebP sin retoque artístico; ampliación y navegación de galería verificadas en Chrome.
+- Video original reconocido por el navegador: 1920 × 1080, 19,28 segundos, sin error de decodificación.
+- Nombre separado del área del modelo: sin intersección entre sus cajas en 320, 375, 390, 430, 768, 1024, 1440 y 1920 px. Sin desbordamiento horizontal de página.
+- Cambio de tema claro/oscuro conserva el modelo y el giro.
+- Giro automático activado explícitamente con movimiento reducido. La preferencia no bloquea el control.
+- Sin pie de página ni puntos decorativos en enlaces.

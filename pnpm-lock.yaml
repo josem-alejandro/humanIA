@@ -14,6 +14,9 @@ importers:
       '@fontsource/manrope':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/rubik-dirt':
+        specifier: ^5.3.0
+        version: 5.3.0
       three:
         specifier: 0.180.0
         version: 0.180.0
@@ -212,6 +215,9 @@ packages:
 
   '@fontsource/manrope@5.3.0':
     resolution: {integrity: sha512-obJ1Dv3+uCA6HlHgW8u4BGYxJR9In2HW7gjJhlflEvkrj1X1iSEwu0fToL+JYGC/FEKFfIz1sBuPduvcL2gIAA==}
+
+  '@fontsource/rubik-dirt@5.3.0':
+    resolution: {integrity: sha512-EinXO2ePd/Bcn4k+qwr6q6MC/XGoCRsWJGllkth8SU3GUtJbVLoEF1Y7bpKku1EpcBhR9LDdhW2kJCQb5CcD9Q==}
 
   '@gltf-transform/core@4.5.1':
     resolution: {integrity: sha512-OWgBYssKHKoXMIrMb2N20jXqWRnMP9HdtcTFQBEAJtz4P+OOxx5fozl5eAeK7nktIs5uDE/lu4NbkE5VCZaR9g==}
@@ -797,6 +803,8 @@ snapshots:
   '@fontsource/instrument-serif@5.3.0': {}
 
   '@fontsource/manrope@5.3.0': {}
+
+  '@fontsource/rubik-dirt@5.3.0': {}
 
   '@gltf-transform/core@4.5.1':
     dependencies:
